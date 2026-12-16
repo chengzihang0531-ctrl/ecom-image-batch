@@ -1,0 +1,27 @@
+name: Build check (source only, no AI models)
+
+# 源码仓库不含上百 MB 的 AI 模型（.onnx/.wasm），这里只验证源码能编译。
+# 带完整 AI 抠图的成品 EXE 在 Releases 里下载，不要拿这里的构建产物当成品。
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build EXE (without AI models)
+        shell: pwsh
+        run: |
+          $env:CGO_ENABLED = "0"
+          go build -trimpath -ldflags="-s -w -H windowsgui" -o "ecom-image-batch-source-build.exe" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecom-image-batch-source-build-no-ai-models
+          path: ecom-image-batch-source-build.exe
