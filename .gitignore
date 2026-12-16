@@ -1,0 +1,4 @@
+*.exe
+assets/*.onnx
+assets/*.wasm
+preview/
